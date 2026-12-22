@@ -1,0 +1,80 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+#define MAX_COWS 100
+#define MAX_RECORDS 10000
+#define NAME_LEN 30
+#define DATE_LEN 11
+#define COW_FILE "cows.csv"
+#define RECORD_FILE "records.csv"
+#define REPORT_FILE "summary_report.txt"
+
+typedef struct {
+    int id;
+    char name[NAME_LEN];
+} Cow;
+
+typedef struct {
+    char date[DATE_LEN];
+    int cowId;
+    float morning;
+    float evening;
+} Record;
+
+static Cow cows[MAX_COWS];
+static Record records[MAX_RECORDS];
+static int cowCount = 0;
+static int recCount = 0;
+
+/* Input Helpers */
+
+static void readLine(const char *prompt, char *buf, size_t size)
+{
+    printf("%s", prompt);
+
+    if (fgets(buf, (int)size, stdin) == NULL) {
+        buf[0] = '\0';
+        return;
+    }
+
+    buf[strcspn(buf, "\r\n")] = '\0';
+}
+
+static int readInt(const char *prompt)
+{
+    char buf[64];
+    char *end;
+    long v;
+
+    for (;;) {
+        readLine(prompt, buf, sizeof buf);
+        v = strtol(buf, &end, 10);
+
+        if (end != buf && *end == '\0')
+            return (int)v;
+
+        printf("Invalid number, try again.\n");
+    }
+}
+
+static float readLitres(const char *prompt)
+{
+    char buf[64];
+    char *end;
+    float v;
+
+    for (;;) {
+        readLine(prompt, buf, sizeof buf);
+        v = strtof(buf, &end);
+
+        if (end != buf && *end == '\0' &&
+            v >= 0.0f && v <= 100.0f)
+            return v;
+
+        printf("Enter litres between 0 and 100.\n");
+    }
+}
+
+/* Date Validation (DD-MM-YYYY) */
