@@ -78,3 +78,13 @@ static float readLitres(const char *prompt)
 }
 
 /* Date Validation (DD-MM-YYYY) */
+static int dateCmp(const char *a, const char *b)
+{
+    int c = strncmp(a + 6, b + 6, 4);   /* year */
+    if (c) return c;
+    c = strncmp(a + 3, b + 3, 2);       /* month */
+    if (c) return c;
+    return strncmp(a, b, 2);            /* day */
+}
+
+/* Lookup Helpers */
