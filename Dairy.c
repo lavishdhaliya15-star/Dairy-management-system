@@ -88,3 +88,23 @@ static int dateCmp(const char *a, const char *b)
 }
 
 /* Lookup Helpers */
+static int findCow(int id)
+{
+    for (int i = 0; i < cowCount; i++)
+        if (cows[i].id == id)
+            return i;
+
+    return -1;
+}
+
+static int findRecord(const char *date, int cowId)
+{
+    for (int i = 0; i < recCount; i++)
+        if (records[i].cowId == cowId &&
+            strcmp(records[i].date, date) == 0)
+            return i;
+
+    return -1;
+}
+
+/* File Storage */
