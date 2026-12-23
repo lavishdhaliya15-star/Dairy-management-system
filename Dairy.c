@@ -108,3 +108,75 @@ static int findRecord(const char *date, int cowId)
 }
 
 /* File Storage */
+static void loadData(void)
+{
+    char line[256];
+
+    FILE *fp = fopen(COW_FILE, "r");
+
+    if (fp) {
+        while (cowCount < MAX_COWS &&
+               fgets(line, sizeof line, fp)) {
+            Cow c;
+
+            if (sscanf(line, "%d,%29[^\r\n]",
+                       &c.id, c.name) == 2)
+                cows[cowCount++] = c;
+        }
+
+        fclose(fp);
+    }
+
+    fp = fopen(RECORD_FILE, "r");
+
+    if (fp) {
+        while (recCount < MAX_RECORDS &&
+               fgets(line, sizeof line, fp)) {
+            Record r;
+
+            if (sscanf(line, "%10[^,],%d,%f,%f",
+                       r.date, &r.cowId,
+                       &r.morning, &r.evening) == 4)
+                records[recCount++] = r;
+        }
+
+        fclose(fp);
+    }
+}
+
+static void saveCows(void)
+{
+    FILE *fp = fopen(COW_FILE, "w");
+
+    if (!fp) {
+        printf("Error: cannot write %s\n", COW_FILE);
+        return;
+    }
+
+    for (int i = 0; i < cowCount; i++)
+        fprintf(fp, "%d,%s\n",
+                cows[i].id, cows[i].name);
+
+    fclose(fp);
+}
+
+static void saveRecords(void)
+{
+    FILE *fp = fopen(RECORD_FILE, "w");
+
+    if (!fp) {
+        printf("Error: cannot write %s\n", RECORD_FILE);
+        return;
+    }
+
+    for (int i = 0; i < recCount; i++)
+        fprintf(fp, "%s,%d,%.2f,%.2f\n",
+                records[i].date,
+                records[i].cowId,
+                records[i].morning,
+                records[i].evening);
+
+    fclose(fp);
+}
+
+/* Menu Actions */
