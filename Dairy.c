@@ -280,3 +280,55 @@ static void recordProduction(void)
            r.morning + r.evening,
            r.morning, r.evening);
 }
+static void dailyReport(void)
+{
+    char date[DATE_LEN + 5];
+
+    readDate("Report date (DD-MM-YYYY): ", date);
+
+    float totM = 0, totE = 0;
+    int n = 0;
+
+    printf("\n===== DAILY REPORT: %s =====\n", date);
+
+    printf(" %-6s %-18s %9s %9s %9s\n",
+           "ID", "Name", "Morning", "Evening", "Total");
+
+    printf(" ------ ------------------ "
+           "--------- --------- ---------\n");
+
+    for (int i = 0; i < recCount; i++) {
+
+        if (strcmp(records[i].date, date) != 0)
+            continue;
+
+        int ci = findCow(records[i].cowId);
+
+        printf(" %-6d %-18s %9.2f %9.2f %9.2f\n",
+               records[i].cowId,
+               ci >= 0 ? cows[ci].name : "?",
+               records[i].morning,
+               records[i].evening,
+               records[i].morning + records[i].evening);
+
+        totM += records[i].morning;
+        totE += records[i].evening;
+        n++;
+    }
+
+    if (n == 0) {
+        printf("No records for this date.\n");
+        return;
+    }
+
+    printf(" ------ ------------------ "
+           "--------- --------- ---------\n");
+
+    printf(" %-25s %9.2f %9.2f %9.2f\n",
+           "TOTAL", totM, totE, totM + totE);
+
+    printf("Cows milked: %d Average per cow: %.2f L\n",
+           n, (totM + totE) / n);
+}
+
+/* Summary Report */
