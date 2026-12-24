@@ -180,3 +180,103 @@ static void saveRecords(void)
 }
 
 /* Menu Actions */
+static void addCow(void)
+{
+    if (cowCount >= MAX_COWS) {
+        printf("Cow list is full.\n");
+        return;
+    }
+
+    int id = readInt("Cow ID (number): ");
+
+    if (id <= 0) {
+        printf("ID must be positive.\n");
+        return;
+    }
+
+    if (findCow(id) >= 0) {
+        printf("A cow with ID %d already exists.\n", id);
+        return;
+    }
+
+    Cow c;
+    c.id = id;
+
+    readLine("Cow name: ", c.name, sizeof c.name);
+
+    if (c.name[0] == '\0')
+        strcpy(c.name, "Unnamed");
+
+    for (char *p = c.name; *p; p++)
+        if (*p == ',')
+            *p = ' ';
+
+    cows[cowCount++] = c;
+
+    saveCows();
+
+    printf("Cow %d (%s) registered.\n", c.id, c.name);
+}
+
+static void listCows(void)
+{
+    if (cowCount == 0) {
+        printf("No cows registered yet.\n");
+        return;
+    }
+
+    printf("\n %-8s %-20s\n"
+           " -------- --------------------\n",
+           "ID", "Name");
+
+    for (int i = 0; i < cowCount; i++)
+        printf(" %-8d %-20s\n",
+               cows[i].id, cows[i].name);
+
+    printf("Total cows: %d\n", cowCount);
+}
+
+static void recordProduction(void)
+{
+    if (cowCount == 0) {
+        printf("Register a cow first.\n");
+        return;
+    }
+
+    if (recCount >= MAX_RECORDS) {
+        printf("Record storage is full.\n");
+        return;
+    }
+
+    int id = readInt("Cow ID: ");
+    int ci = findCow(id);
+
+    if (ci < 0) {
+        printf("No cow with ID %d.\n", id);
+        return;
+    }
+
+    Record r;
+    r.cowId = id;
+
+    readDate("Date (DD-MM-YYYY): ", r.date);
+
+    if (findRecord(r.date, id) >= 0) {
+        printf("%s already has a record for %s.\n",
+               cows[ci].name, r.date);
+        return;
+    }
+
+    r.morning = readLitres("Morning milk (litres): ");
+    r.evening = readLitres("Evening milk (litres): ");
+
+    records[recCount++] = r;
+
+    saveRecords();
+
+    printf("Saved: %s on %s = %.2f L "
+           "(morning %.2f + evening %.2f)\n",
+           cows[ci].name, r.date,
+           r.morning + r.evening,
+           r.morning, r.evening);
+}
