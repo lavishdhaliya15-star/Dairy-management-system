@@ -332,3 +332,59 @@ static void dailyReport(void)
 }
 
 /* Summary Report */
+static void writeSummary(FILE *out)
+{
+    if (recCount == 0) {
+        fprintf(out, "No production records available.\n");
+        return;
+    }
+
+    float cowTotal[MAX_COWS] = {0};
+    int cowDays[MAX_COWS] = {0};
+
+    float grandTotal = 0, grandM = 0, grandE = 0;
+
+    char firstDate[DATE_LEN], lastDate[DATE_LEN];
+
+    strcpy(firstDate, records[0].date);
+    strcpy(lastDate, records[0].date);
+
+    static char dates[MAX_RECORDS][DATE_LEN];
+    static float dateTotal[MAX_RECORDS];
+
+    int dateCount = 0;
+
+    for (int i = 0; i < recCount; i++) {
+
+        float t = records[i].morning + records[i].evening;
+
+        int ci = findCow(records[i].cowId);
+
+        if (ci >= 0) {
+            cowTotal[ci] += t;
+            cowDays[ci]++;
+        }
+
+        grandTotal += t;
+        grandM += records[i].morning;
+        grandE += records[i].evening;
+
+        if (dateCmp(records[i].date, firstDate) < 0)
+            strcpy(firstDate, records[i].date);
+
+        if (dateCmp(records[i].date, lastDate) > 0)
+            strcpy(lastDate, records[i].date);
+
+        int d;
+
+        for (d = 0; d < dateCount; d++)
+            if (strcmp(dates[d], records[i].date) == 0)
+                break;
+
+        if (d == dateCount) {
+            strcpy(dates[dateCount], records[i].date);
+            dateTotal[dateCount++] = 0;
+        }
+
+        dateTotal[d] += t;
+    }
